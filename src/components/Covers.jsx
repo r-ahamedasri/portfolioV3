@@ -145,15 +145,15 @@ function ShulkerCover() {
   )
 }
 
-/* ---------- Rota, the women's health chatbot (SDGP): a question and the bot's reply being written ---------- */
+/* ---------- Trota, the women's health assistant (SDGP): a question and the bot's reply being written ---------- */
 function ChatCover() {
   return (
-    <Frame name="chat" label="~/rota · sdgp team project">
+    <Frame name="chat" label="~/trota · sdgp team project">
       <rect x="150" y="40" width="500" height="420" rx="22" className="c-win" />
       <path d="M150 96h500" className="c-bar" />
       <circle cx="184" cy="68" r="12" className="c-av" />
-      <text x="206" y="64" className="t-b c-name">Rota</text>
-      <text x="206" y="82" className="t-n">women’s health assistant</text>
+      <text x="206" y="64" className="t-b c-name">Trota</text>
+      <text x="206" y="82" className="t-n">on-device · encrypted</text>
 
       <g className="c-msg c-user">
         <rect x="330" y="124" width="290" height="62" rx="16" className="c-bub-u" />
@@ -162,10 +162,10 @@ function ChatCover() {
       </g>
 
       <g className="c-msg c-bot">
-        <rect x="180" y="208" width="330" height="104" rx="16" className="c-bub-b" />
+        <rect x="180" y="208" width="384" height="104" rx="16" className="c-bub-b" />
         <text x="200" y="236" className="t-a">It's common. Hormone changes</text>
         <text x="200" y="258" className="t-a">can lower energy for a few days.</text>
-        <text x="200" y="290" className="t-f c-link">When to see a doctor →</text>
+        <text x="200" y="290" className="t-f c-link">Sources: your cycle log · reviewed article</text>
       </g>
 
       <g className="c-typing">
@@ -181,7 +181,7 @@ function ChatCover() {
   )
 }
 
-const COVERS = { Rota: ChatCover, OriginAI: OriginCover, 'Hash Identifier': HashCover, 'Shulker Box': ShulkerCover }
+const COVERS = { Trota: ChatCover, OriginAI: OriginCover, 'Hash Identifier': HashCover, 'Shulker Box': ShulkerCover }
 
 export default function Cover({ title }) {
   const C = COVERS[title]

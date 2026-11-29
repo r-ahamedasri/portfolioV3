@@ -104,15 +104,17 @@ export const skills = [
 
 export const projects = [
   {
-    // SDGP = Software Development Group Project at IIT. Still in progress, so it is not counted as shipped.
-    // CONFIRM: add the stack, Asri's role and a link once they are settled.
-    title: 'Rota',
+    // SDGP team project (Agile Team Project, IIT / University of Westminster). Facts from the ATP CW1 portfolio.
+    // Still in progress, so it is not counted in "Projects shipped".
+    title: 'Trota',
     kind: 'Team project · SDGP',
     status: 'In progress',
     description:
-      'Our Software Development Group Project at IIT: a women’s health chatbot that helps women get clear, reliable answers to their health questions. Being built as a team and still in progress.',
-    stack: ['AI Chatbot', 'Healthcare', 'Team project'],
-    links: {},
+      'A privacy-first women’s health assistant for Android. Health records stay encrypted on the phone, and it answers questions about them in English, Sinhala or Tamil, with sources. Built by a team of five, for low-cost Android phones.',
+    stack: ['React Native', 'TypeScript', 'SQLCipher', 'Figma'],
+    built: 'The app design: wireframes and the full Figma prototype. I also shaped the scope, wrote personas and ran our Kanban board.',
+    learned: 'Designing for privacy from the start, and keeping a five-person team moving on Kanban.',
+    links: { live: 'https://trota.io' },
   },
   {
     title: 'OriginAI',
