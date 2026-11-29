@@ -145,7 +145,43 @@ function ShulkerCover() {
   )
 }
 
-const COVERS = { OriginAI: OriginCover, 'Hash Identifier': HashCover, 'Shulker Box': ShulkerCover }
+/* ---------- Rota, the women's health chatbot (SDGP): a question and the bot's reply being written ---------- */
+function ChatCover() {
+  return (
+    <Frame name="chat" label="~/rota · sdgp team project">
+      <rect x="150" y="40" width="500" height="420" rx="22" className="c-win" />
+      <path d="M150 96h500" className="c-bar" />
+      <circle cx="184" cy="68" r="12" className="c-av" />
+      <text x="206" y="64" className="t-b c-name">Rota</text>
+      <text x="206" y="82" className="t-n">women’s health assistant</text>
+
+      <g className="c-msg c-user">
+        <rect x="330" y="124" width="290" height="62" rx="16" className="c-bub-u" />
+        <text x="350" y="151" className="t-c">Is it normal to feel tired</text>
+        <text x="350" y="172" className="t-c">before my period?</text>
+      </g>
+
+      <g className="c-msg c-bot">
+        <rect x="180" y="208" width="330" height="104" rx="16" className="c-bub-b" />
+        <text x="200" y="236" className="t-a">It's common. Hormone changes</text>
+        <text x="200" y="258" className="t-a">can lower energy for a few days.</text>
+        <text x="200" y="290" className="t-f c-link">When to see a doctor →</text>
+      </g>
+
+      <g className="c-typing">
+        <rect x="180" y="334" width="86" height="40" rx="16" className="c-bub-b" />
+        <circle cx="206" cy="354" r="5" className="c-dot" style={{ '--d': '0s' }} />
+        <circle cx="223" cy="354" r="5" className="c-dot" style={{ '--d': '.18s' }} />
+        <circle cx="240" cy="354" r="5" className="c-dot" style={{ '--d': '.36s' }} />
+      </g>
+
+      <rect x="174" y="400" width="452" height="40" rx="20" className="c-input" />
+      <text x="196" y="425" className="t-m">Ask a question…</text>
+    </Frame>
+  )
+}
+
+const COVERS = { Rota: ChatCover, OriginAI: OriginCover, 'Hash Identifier': HashCover, 'Shulker Box': ShulkerCover }
 
 export default function Cover({ title }) {
   const C = COVERS[title]

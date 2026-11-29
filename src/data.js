@@ -104,6 +104,17 @@ export const skills = [
 
 export const projects = [
   {
+    // SDGP = Software Development Group Project at IIT. Still in progress, so it is not counted as shipped.
+    // CONFIRM: add the stack, Asri's role and a link once they are settled.
+    title: 'Rota',
+    kind: 'Team project · SDGP',
+    status: 'In progress',
+    description:
+      'Our Software Development Group Project at IIT: a women’s health chatbot that helps women get clear, reliable answers to their health questions. Being built as a team and still in progress.',
+    stack: ['AI Chatbot', 'Healthcare', 'Team project'],
+    links: {},
+  },
+  {
     title: 'OriginAI',
     kind: 'Multi-agent AI',
     status: 'Completed',
@@ -216,8 +227,8 @@ export const badges = [
 ]
 
 // Stats row in the About section. Projects and certifications count themselves from the lists above.
-// Completed TryHackMe rooms: update this as the count grows.
-const thmRoomsCompleted = 7
+// TryHackMe rank as a "top %" figure (60 = top 60%): update this as the rank improves.
+const thmTopPercent = 60
 
 // Tools & technologies stat: every item in the Skills section that is a named tool, language or platform.
 // Concepts and practices (listed here) are left out so the number only counts real tools.
@@ -228,9 +239,10 @@ const notTools = new Set([
 ])
 const toolCount = new Set(skills.flatMap((g) => g.items).filter((i) => !notTools.has(i))).size
 
+// Ordered by what matters most to a recruiter.
 export const stats = [
-  { value: projects.length, label: 'Projects shipped' },
-  { value: toolCount, label: 'Tools & technologies used' },
-  { value: thmRoomsCompleted, label: 'TryHackMe rooms completed' },
+  { value: projects.filter((p) => p.status === 'Completed').length, label: 'Projects shipped' },
   { value: certificates.length + badges.length, label: 'Certifications & badges earned' },
+  { value: thmTopPercent, label: 'TryHackMe rank · top %' },
+  { value: toolCount, label: 'Tools & technologies used' },
 ]
