@@ -104,19 +104,6 @@ export const skills = [
 
 export const projects = [
   {
-    // SDGP team project (Agile Team Project, IIT / University of Westminster). Facts from the ATP CW1 portfolio.
-    // Still in progress, so it is not counted in "Projects shipped".
-    title: 'Trota',
-    kind: 'Team project · SDGP',
-    status: 'In progress',
-    description:
-      'A privacy-first women’s health assistant for Android. Health records stay encrypted on the phone, and it answers questions about them in English, Sinhala or Tamil, with sources. Built by a team of five, for low-cost Android phones.',
-    stack: ['React Native', 'TypeScript', 'SQLCipher', 'Figma'],
-    built: 'The app design: wireframes and the full Figma prototype. I also shaped the scope, wrote personas and ran our Kanban board.',
-    learned: 'Designing for privacy from the start, and keeping a five-person team moving on Kanban.',
-    links: { live: 'https://trota.io' },
-  },
-  {
     title: 'OriginAI',
     kind: 'Multi-agent AI',
     status: 'Completed',
@@ -127,6 +114,18 @@ export const projects = [
     learned: 'How to split a job across agents, pass results between them, and test AI output that changes from run to run.',
     links: { code: 'https://github.com/r-ahamedasri/originai' },
     image: originCover,
+  },
+  {
+    title: 'Shulker Box',
+    kind: 'Security tool',
+    status: 'Completed',
+    description:
+      'A local-first password and recovery-key vault written in Rust. Everything is encrypted on your own machine, nothing touches a server, and a backup recovery phrase means you never lock yourself out.',
+    stack: ['Rust', 'Cryptography', 'Encryption', 'CLI'],
+    built: 'The vault itself: Argon2id key derivation, XChaCha20-Poly1305 encryption and a 24-word recovery phrase that can unlock it if the master password is lost.',
+    learned: 'How key derivation and key wrapping work, and why keys should live only in memory and be wiped after use.',
+    links: { code: 'https://github.com/r-ahamedasri/ShulkerBox' },
+    image: shulkerCover,
   },
   {
     title: 'Hash Identifier',
@@ -141,16 +140,17 @@ export const projects = [
     image: hashCover,
   },
   {
-    title: 'Shulker Box',
-    kind: 'Security tool',
-    status: 'Completed',
+    // SDGP team project (Agile Team Project, IIT / University of Westminster). Facts from the ATP CW1 portfolio.
+    // Still in progress, so it is not counted in "Projects shipped".
+    title: 'Trota',
+    kind: 'Team project · SDGP',
+    status: 'In progress',
     description:
-      'A local-first password and recovery-key vault written in Rust. Everything is encrypted on your own machine, nothing touches a server, and a backup recovery phrase means you never lock yourself out.',
-    stack: ['Rust', 'Cryptography', 'Encryption', 'CLI'],
-    built: 'The vault itself: Argon2id key derivation, XChaCha20-Poly1305 encryption and a 24-word recovery phrase that can unlock it if the master password is lost.',
-    learned: 'How key derivation and key wrapping work, and why keys should live only in memory and be wiped after use.',
-    links: { code: 'https://github.com/r-ahamedasri/ShulkerBox' },
-    image: shulkerCover,
+      'A privacy-first women’s health assistant for Android. Health records stay encrypted on the phone, and it answers questions about them in English, Sinhala or Tamil, with sources. Built by a team of five, for low-cost Android phones.',
+    stack: ['React Native', 'TypeScript', 'SQLCipher', 'Figma'],
+    built: 'The app design: wireframes and the full Figma prototype. I also shaped the scope, wrote personas and ran our Kanban board.',
+    learned: 'Designing for privacy from the start, and keeping a five-person team moving on Kanban.',
+    links: { live: 'https://trota.io' },
   },
 ]
 
