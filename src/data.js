@@ -230,7 +230,7 @@ export const badges = [
 
 // Stats row in the About section. Projects and certifications count themselves from the lists above.
 // TryHackMe rank as a "top %" figure (60 = top 60%): update this as the rank improves.
-const thmTopPercent = 50
+const thmTopPercent = 40
 
 // Tools & technologies stat: every item in the Skills section that is a named tool, language or platform.
 // Concepts and practices (listed here) are left out so the number only counts real tools.
