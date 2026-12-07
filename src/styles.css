@@ -931,3 +931,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .c-bot { animation-delay: .5s; }
 .c-dot { fill: rgba(255,255,255,.6); animation: c-bounce 1.2s ease-in-out infinite; animation-delay: var(--d); transform-box: fill-box; transform-origin: center; }
 @keyframes c-bounce { 0%, 60%, 100% { transform: translateY(0); opacity: .5; } 30% { transform: translateY(-5px); opacity: 1; } }
+
+/* TryHackMe stat label links to the profile */
+.stat-link { color: inherit; text-decoration: none; border-bottom: 1px solid currentColor; padding-bottom: 1px; transition: color .2s; }
+.stat-link:hover, .stat-link:focus-visible { color: var(--ember); }

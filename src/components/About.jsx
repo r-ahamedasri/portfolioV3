@@ -183,7 +183,7 @@ export default function About() {
           {stats.map((s, i) => (
             <FadeUp key={s.label} delay={i * 0.08} className="stat">
               <div className="stat-n"><Counter {...s} /></div>
-              <div className="stat-l">{s.label}</div>
+              <div className="stat-l">{s.href ? <a className="stat-link" href={s.href} target="_blank" rel="noreferrer">{s.label}{"\u00a0"}↗</a> : s.label}</div>
             </FadeUp>
           ))}
         </div>
