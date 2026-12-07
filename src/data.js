@@ -9,6 +9,10 @@ import portrait from './assets/portrait.webp'
 
 import cert05 from './assets/certs/certificate-05.webp'
 import cert06 from './assets/certs/certificate-06.webp'
+import cert07 from './assets/certs/certificate-07.webp'
+import cert08 from './assets/certs/certificate-08.webp'
+import cert09 from './assets/certs/certificate-09.webp'
+import cert10 from './assets/certs/certificate-10.webp'
 
 import badge01 from './assets/badges/badge-01.webp'
 import badge02 from './assets/badges/badge-02.webp'
@@ -201,11 +205,18 @@ export const journey = [
 
 export const certificates = [
   {
+    title: 'Information Security',
+    issuer: 'freeCodeCamp',
+    date: 'Dec 2026',
+    image: cert07,
+    link: 'https://www.freecodecamp.org/certification/ahamed_asri/information-security-v7',
+  },
+  {
     title: 'Python Developer',
     issuer: 'freeCodeCamp',
     date: 'Jun 2026',
     image: cert05,
-    link: 'https://www.freecodecamp.org/certification/ahamedasri/python-v9',
+    link: 'https://www.freecodecamp.org/certification/ahamed_asri/python-v9',
   },
   {
     title: 'Learning Git and GitHub',
@@ -213,6 +224,24 @@ export const certificates = [
     date: 'Jul 2026',
     image: cert06,
     link: 'https://www.linkedin.com/learning/certificates/d077807610bb8275c9a6711b5983109e6933a465a9b3efdc85011c283ac2e7c0',
+  },
+  {
+    title: 'Web Design for Beginners',
+    issuer: 'University of Moratuwa',
+    date: 'Dec 2025',
+    image: cert08,
+  },
+  {
+    title: 'Generative AI in Practice',
+    issuer: 'Sololearn',
+    date: 'Dec 2025',
+    image: cert09,
+  },
+  {
+    title: 'Prompt Engineering',
+    issuer: 'Sololearn',
+    date: 'Dec 2025',
+    image: cert10,
   },
 ]
 
