@@ -77,8 +77,9 @@ export default function ThemeToggle() {
         )
         root.animate(
           [
-            { transform: 'scale(1)', filter: 'brightness(1) blur(0px)', transformOrigin: `${x}px ${y}px` },
-            { transform: 'scale(0.9)', filter: 'brightness(0.45) blur(8px)', transformOrigin: `${x}px ${y}px` },
+            // No blur here: blurring a full-screen snapshot every frame made the switch stutter.
+            { transform: 'scale(1)', filter: 'brightness(1)', transformOrigin: `${x}px ${y}px` },
+            { transform: 'scale(0.92)', filter: 'brightness(0.45)', transformOrigin: `${x}px ${y}px` },
           ],
           { duration: DUR, easing: EASE, pseudoElement: '::view-transition-old(root)' }
         )
