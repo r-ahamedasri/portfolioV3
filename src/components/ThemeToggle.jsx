@@ -1,35 +1,12 @@
 import { useState } from 'react'
-import { flushSync } from 'react-dom'
 import { motion } from 'framer-motion'
 import Magnetic from './Magnetic.jsx'
 
 const KEY = 'theme'
-const DUR = 1150
-const EASE = 'cubic-bezier(0.83, 0, 0.17, 1)'
-
-// Glowing shockwave rings and sparks that ride the edge of the reveal.
-function burst(x, y, radius, next) {
-  const fx = document.createElement('div')
-  fx.className = `theme-fx to-${next}`
-  fx.setAttribute('aria-hidden', 'true')
-  fx.style.setProperty('--x', `${x}px`)
-  fx.style.setProperty('--y', `${y}px`)
-  fx.style.setProperty('--r', `${radius}px`)
-  fx.style.setProperty('--dur', `${DUR}ms`)
-  fx.innerHTML = '<span class="fx-ring"></span><span class="fx-ring fx-ring-2"></span><span class="fx-flash"></span>'
-  const n = 18
-  for (let i = 0; i < n; i++) {
-    const s = document.createElement('i')
-    s.className = 'fx-spark'
-    s.style.setProperty('--a', `${(360 / n) * i + Math.random() * 14}deg`)
-    s.style.setProperty('--d', `${140 + Math.random() * 260}px`)
-    s.style.setProperty('--s', `${3 + Math.random() * 5}px`)
-    s.style.setProperty('--t', `${600 + Math.random() * 500}ms`)
-    s.style.setProperty('--c', ['var(--ember)', 'var(--cobalt)', 'var(--violet)', '#ffd27a'][i % 4])
-    fx.appendChild(s)
-  }
-  return fx
-}
+const DUR = 1250 // ms for the whole sweep across the screen
+const LAG = 60 // ms each layer trails the one ahead of it
+const BG = { light: '#f3f0e9', dark: '#08090d' }
+const EASE = 'cubic-bezier(.45,0,.55,1)'
 
 function current() {
   return document.documentElement.dataset.theme === 'light' ? 'light' : 'dark'
@@ -39,8 +16,12 @@ function save(t) {
   try { localStorage.setItem(KEY, t) } catch { /* private mode: keep it for this visit only */ }
 }
 
-// Sun/moon switch. The new theme bursts out of the button as an expanding circle
-// edged by glowing rings and sparks, while the old page sinks back and blurs.
+let busy = false
+
+// Sun/moon switch. The new theme sweeps across the screen as a stack of panels: an ember band,
+// a violet band, then the theme's own colour. Dark arrives from the right, light from the left.
+// The page restyles while the panels cover it, and the trailing edge reveals it. Only transform
+// is animated, so the sweep stays on the GPU even while the page restyles underneath.
 export default function ThemeToggle() {
   const [theme, setTheme] = useState(current)
   const light = theme === 'light'
@@ -48,6 +29,7 @@ export default function ThemeToggle() {
   const [spin, setSpin] = useState(0)
 
   const toggle = (e) => {
+    if (busy) return
     const next = light ? 'dark' : 'light'
     const root = document.documentElement
     const apply = () => {
@@ -58,49 +40,47 @@ export default function ThemeToggle() {
     setSpin((s) => s + 1)
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return apply()
 
-    const r = e.currentTarget.getBoundingClientRect()
-    const x = r.left + r.width / 2
-    const y = r.top + r.height / 2
-    const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y))
-    const fx = burst(x, y, radius, next)
+    busy = true
+    const vw = window.innerWidth
+    const W = vw * 2.5 // wide panels stay over the whole screen for about a third of the sweep
+    const dir = next === 'dark' ? -1 : 1 // dark travels right to left, light left to right
+    const from = dir < 0 ? vw : -W
+    const to = dir < 0 ? -W : vw
 
-    // Chrome, Edge, Safari 18+: the real page grows out of the button while the old one sinks away.
-    if (document.startViewTransition) {
-      const t = document.startViewTransition(() => {
-        flushSync(apply)
-        document.body.appendChild(fx)
-      })
-      t.ready.then(() => {
-        root.animate(
-          { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
-          { duration: DUR, easing: EASE, pseudoElement: '::view-transition-new(root)' }
-        )
-        root.animate(
-          [
-            // No blur here: blurring a full-screen snapshot every frame made the switch stutter.
-            { transform: 'scale(1)', filter: 'brightness(1)', transformOrigin: `${x}px ${y}px` },
-            { transform: 'scale(0.92)', filter: 'brightness(0.45)', transformOrigin: `${x}px ${y}px` },
-          ],
-          { duration: DUR, easing: EASE, pseudoElement: '::view-transition-old(root)' }
-        )
-      }).catch(() => {})
-      t.finished.finally(() => fx.remove())
-      return
-    }
+    const fx = document.createElement('div')
+    fx.className = `theme-fx to-${next}`
+    fx.setAttribute('aria-hidden', 'true')
+    const layers = ['tw-ember', 'tw-violet', 'tw-main'].map((c, i) => {
+      const el = document.createElement('span')
+      el.className = `tw-panel ${c}`
+      el.style.width = `${W}px`
+      el.style.transform = `translate3d(${from}px,0,0)`
+      if (i === 2) el.style.background = BG[next]
+      fx.appendChild(el)
+      return el
+    })
+    document.body.appendChild(fx)
 
-    // Other browsers: a curtain in the new theme's colour sweeps out, then the page switches under it.
-    const cover = document.createElement('div')
-    cover.className = 'theme-cover'
-    cover.style.background = next === 'light' ? '#f3f0e9' : '#08090d'
-    document.body.append(cover, fx)
-    const grow = cover.animate(
-      { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
-      { duration: DUR, easing: EASE, fill: 'forwards' }
+    const anims = layers.map((el, i) =>
+      el.animate(
+        { transform: [`translate3d(${from}px,0,0)`, `translate3d(${to}px,0,0)`] },
+        { duration: DUR, delay: i * LAG, easing: EASE, fill: 'both' }
+      )
     )
-    grow.finished.then(() => {
-      apply()
-      return cover.animate({ opacity: [1, 0] }, { duration: 450, easing: 'ease-out', fill: 'forwards' }).finished
-    }).finally(() => { cover.remove(); fx.remove() })
+    const main = anims[2]
+    // The main panel covers the whole screen from about 36% to 64% of its run (sine easing over
+    // a 3.5-screen trip). Swap just after it closes over the page.
+    const swapAt = 2 * LAG + DUR * 0.38
+    main.ready.then(() => {
+      setTimeout(apply, swapAt)
+    })
+    main.finished
+      .catch(() => {})
+      .finally(() => {
+        if (current() !== next) apply()
+        fx.remove()
+        busy = false
+      })
   }
 
   return (

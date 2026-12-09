@@ -54,24 +54,45 @@ export default function Projects() {
   const ref = useRef(null)
   const head = useRef(null)
   const reduced = useReducedMotion()
-  // The title pins under the nav while the cards stack below it. It only pins when the screen is
-  // tall enough to fit the title plus a whole card; otherwise it scrolls away as before.
+  // The title pins under the nav while the cards stack below it. The Skills, Work and Journey headings
+  // share one size (--h-sec); on screens too short for that size plus a whole card, all three step down
+  // together just enough to fit. Only very short screens and phones let the title scroll away.
   const [pin, setPin] = useState(null)
   useLayoutEffect(() => {
     const measure = () => {
       const h = head.current
       const card = ref.current?.querySelector('.pcard')
       if (!h || !card) return
-      const top = NAV_H + h.offsetHeight + 8
-      const room = top + card.offsetHeight + (projects.length - 1) * 20 + 24
-      setPin(window.innerWidth > 900 && window.innerHeight >= room ? top : null)
+      // Pad each slot so card k always ends (n-1-k) steps above the last one. Then no card gets
+      // pushed out of line when the stack ends, and the last card pins at the same step as the rest.
+      const list = ref.current
+      const cs = getComputedStyle(list)
+      const step = parseFloat(cs.getPropertyValue('--stk-step')) || 20
+      const gap = parseFloat(cs.getPropertyValue('--stk-gap')) || 48
+      const cards = [...list.querySelectorAll('.pcard')]
+      const tallest = Math.max(...cards.map((c) => c.offsetHeight))
+      cards.forEach((c, k) => {
+        c.parentElement.style.setProperty('--stk-pad', `${gap + tallest - c.offsetHeight + (cards.length - 1 - k) * step}px`)
+      })
+      const root = document.documentElement
+      const rem = parseFloat(getComputedStyle(root).fontSize) || 16
+      const title = h.querySelector('.h-xl')
+      const base = Math.min(5 * rem, Math.max(2.4 * rem, 0.055 * window.innerWidth)) // matches the CSS clamp
+      const perPx = title.offsetHeight / parseFloat(getComputedStyle(title).fontSize) // text height per px of font
+      const free = window.innerHeight - NAV_H - 8 - card.offsetHeight - (projects.length - 1) * step - 12 - 22
+      const fit = Math.floor(free / perPx)
+      const ok = window.innerWidth > 900 && fit >= 2.4 * rem
+      if (ok && fit < base) root.style.setProperty('--h-sec', `${fit}px`)
+      else root.style.removeProperty('--h-sec')
+      setPin(ok ? Math.round(NAV_H + h.offsetHeight + 8) : null)
     }
     measure()
     const ro = new ResizeObserver(measure)
     ro.observe(head.current)
+    ref.current?.querySelectorAll('.pcard').forEach((c) => ro.observe(c))
     window.addEventListener('resize', measure)
     document.fonts?.ready.then(measure)
-    return () => { ro.disconnect(); window.removeEventListener('resize', measure) }
+    return () => { ro.disconnect(); window.removeEventListener('resize', measure); document.documentElement.style.removeProperty('--h-sec') }
   }, [])
 
   // When the last card stops being pinned and the stack scrolls away, take the title with it,
