@@ -245,16 +245,16 @@ export const certificates = [
   },
 ]
 
-// Cisco Networking Academy badges. CONFIRM: add each badge's Credly link as `link` if you have them.
+// Cisco Networking Academy badges. `link` is each badge's public Credly page.
 export const badges = [
-  { title: 'Junior Cybersecurity Analyst Career Path', image: badge08, featured: true },
-  { title: 'Introduction to Cybersecurity', image: badge01 },
-  { title: 'Cyber Threat Management', image: badge07 },
-  { title: 'Network Defense', image: badge06 },
-  { title: 'Endpoint Security', image: badge05 },
-  { title: 'Networking Devices and Initial Configuration', image: badge04 },
-  { title: 'Networking Basics', image: badge02 },
-  { title: 'Operating Systems Basics', image: badge03 },
+  { title: 'Junior Cybersecurity Analyst Career Path', link: 'https://www.credly.com/badges/ef1215d0-c09d-4df0-bb4b-828a56cf0fc4', image: badge08, featured: true },
+  { title: 'Introduction to Cybersecurity', link: 'https://www.credly.com/badges/1f94dba7-8b34-48c5-abe4-e443c8404a37', image: badge01 },
+  { title: 'Cyber Threat Management', link: 'https://www.credly.com/badges/44b23800-d194-458f-a562-2a92e215fde9', image: badge07 },
+  { title: 'Network Defense', link: 'https://www.credly.com/badges/4f5b3526-9c69-42fc-879c-8c9f8ae9af68', image: badge06 },
+  { title: 'Endpoint Security', link: 'https://www.credly.com/badges/e23bdcd4-7d41-4a15-a3c7-e05002e9ca44', image: badge05 },
+  { title: 'Networking Devices and Initial Configuration', link: 'https://www.credly.com/badges/c5414c5e-28b0-44b0-9293-2d83d6351276', image: badge04 },
+  { title: 'Networking Basics', link: 'https://www.credly.com/badges/6af0c203-6c0c-4f2b-8d0d-27224f166e95', image: badge02 },
+  { title: 'Operating Systems Basics', link: 'https://www.credly.com/badges/ea5f69c8-ddb5-4ad8-9a8f-996d89707a14', image: badge03 },
 ]
 
 // Stats row in the About section. Projects and certifications count themselves from the lists above.

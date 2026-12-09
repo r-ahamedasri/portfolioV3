@@ -38,8 +38,8 @@ function OrbitBadge({ b, i, n, angle, radius, onPick }) {
       type="button"
       className="orb-item"
       style={{ x, y, scale, opacity, zIndex, filter }}
-      onClick={() => onPick(i)}
-      aria-label={b.title}
+      onClick={() => onPick(i, true)}
+      aria-label={b.link ? `${b.title} (opens Credly when in front)` : b.title}
       data-cursor="View"
     >
       <img src={b.image} alt="" loading="lazy" decoding="async" draggable="false" />
@@ -82,7 +82,12 @@ function BadgeOrbit() {
     setFront((f) => (f === i ? f : i))
   })
 
-  const pick = (i) => {
+  const pick = (i, fromBadge) => {
+    // the badge already in front opens its Credly page; any other one spins to the front
+    if (fromBadge && i === front && !tween.current && badges[i].link) {
+      window.open(badges[i].link, '_blank', 'noopener,noreferrer')
+      return
+    }
     const a = angle.get()
     let target = -i * step
     target += Math.round((a - target) / TAU) * TAU // shortest way round
@@ -144,6 +149,7 @@ function BadgeOrbit() {
           >
             <span className="eyebrow">Cisco Networking Academy · Verified</span>
             <h3>{b.title}</h3>
+            {b.link && <a className="show-link" href={b.link} target="_blank" rel="noreferrer">Verify credential <span aria-hidden="true">↗</span></a>}
           </motion.div>
         </AnimatePresence>
         <div className="orb-dots">
