@@ -3,6 +3,7 @@ import { motion, useScroll, useTransform, useInView, animate, useMotionValue, us
 import { about, stats, profile, resumeBrief } from '../data.js'
 import { Eyebrow, FadeUp } from './Reveal.jsx'
 import RollLink from './RollLink.jsx'
+import { scrollToId } from '../lib.js'
 import ResumeViewer from './ResumeViewer.jsx'
 
 function Word({ children, range, progress }) {
@@ -183,7 +184,9 @@ export default function About() {
           {stats.map((s, i) => (
             <FadeUp key={s.label} delay={i * 0.08} className="stat">
               <div className="stat-n"><Counter {...s} /></div>
-              <div className="stat-l">{s.href ? <a className="stat-link" href={s.href} target="_blank" rel="noreferrer">{s.label}{"\u00a0"}↗</a> : s.label}</div>
+              <div className="stat-l">{s.href ? (s.href.startsWith('#')
+                ? <a className="stat-link" href={s.href} onClick={(e) => { e.preventDefault(); scrollToId(s.href.slice(1)) }}>{s.label}{"\u00a0"}↗</a>
+                : <a className="stat-link" href={s.href} target="_blank" rel="noreferrer">{s.label}{"\u00a0"}↗</a>) : s.label}</div>
             </FadeUp>
           ))}
         </div>

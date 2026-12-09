@@ -259,7 +259,7 @@ export const badges = [
 
 // Stats row in the About section. Projects and certifications count themselves from the lists above.
 // TryHackMe rank as a "top %" figure (60 = top 60%): update this as the rank improves.
-const thmTopPercent = 30
+const thmTopPercent = 20
 
 // Tools & technologies stat: every item in the Skills section that is a named tool, language or platform.
 // Concepts and practices (listed here) are left out so the number only counts real tools.
@@ -272,8 +272,8 @@ const toolCount = new Set(skills.flatMap((g) => g.items).filter((i) => !notTools
 
 // Ordered by what matters most to a recruiter.
 export const stats = [
-  { value: projects.filter((p) => p.status === 'Completed').length, label: 'Projects shipped' },
-  { value: certificates.length + badges.length, label: 'Certifications & badges earned' },
+  { value: projects.filter((p) => p.status === 'Completed').length, label: 'Projects shipped', href: '#work' },
+  { value: toolCount, label: 'Tools & technologies used', href: '#skills' },
   { value: thmTopPercent, label: 'TryHackMe rank · top %', href: profile.tryhackme },
-  { value: toolCount, label: 'Tools & technologies used' },
+  { value: certificates.length + badges.length, label: 'Certifications & badges earned', href: '#certifications' },
 ]
