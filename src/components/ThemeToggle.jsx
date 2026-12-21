@@ -5,7 +5,7 @@ import Magnetic from './Magnetic.jsx'
 const KEY = 'theme'
 const DUR = 1250 // ms for the whole sweep across the screen
 const LAG = 60 // ms each layer trails the one ahead of it
-const BG = { light: '#f3f0e9', dark: '#08090d' }
+const BG = { light: '#f6f6f5', dark: '#08090d' }
 const EASE = 'cubic-bezier(.45,0,.55,1)'
 
 function current() {

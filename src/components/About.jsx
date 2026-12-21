@@ -53,7 +53,7 @@ function ResumeCta() {
             <span className="rb-scan" aria-hidden="true" />
           </a>
           <div className="rb-id">
-            <span className="rb-kicker"><i aria-hidden="true" />PDF · {year}</span>
+            <span className="rb-kicker">PDF, {year}</span>
             <span className="rb-title">Résumé</span>
             <span className="rb-role">{role}</span>
           </div>
@@ -67,7 +67,7 @@ function ResumeCta() {
             <span className="rb-btn-icon" aria-hidden="true"><span>↓</span><span>↓</span></span>
           </a>
           <a className="rb-btn rb-btn--ghost" href={profile.resume} target="_blank" rel="noreferrer" onClick={preview} aria-haspopup="dialog">
-            Preview <span aria-hidden="true">↗</span>
+            Preview
           </a>
         </div>
       </div>
@@ -164,7 +164,7 @@ export default function About() {
   return (
     <section className="section about" id="about">
       <div className="container">
-        <Eyebrow index="Who I am">About</Eyebrow>
+        <Eyebrow>About</Eyebrow>
         <div className="about-grid">
           <p className="about-text" ref={ref}>
             {words.map((w, i) => (
@@ -185,7 +185,7 @@ export default function About() {
             <FadeUp key={s.label} delay={i * 0.08} className="stat">
               <div className="stat-n"><Counter {...s} /></div>
               <div className="stat-l">{s.href ? (s.href.startsWith('#')
-                ? <a className="stat-link" href={s.href} onClick={(e) => { e.preventDefault(); scrollToId(s.href.slice(1)) }}>{s.label}{"\u00a0"}↗</a>
+                ? <a className="stat-link" href={s.href} onClick={(e) => { e.preventDefault(); scrollToId(s.href.slice(1)) }}>{s.label}</a>
                 : <a className="stat-link" href={s.href} target="_blank" rel="noreferrer">{s.label}{"\u00a0"}↗</a>) : s.label}</div>
             </FadeUp>
           ))}

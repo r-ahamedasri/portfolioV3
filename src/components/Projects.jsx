@@ -1,134 +1,223 @@
-import { useLayoutEffect, useRef, useState } from 'react'
-import { motion, useScroll, useTransform } from 'framer-motion'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
+import { motion } from 'framer-motion'
 import { projects } from '../data.js'
 import { Eyebrow, RevealLines } from './Reveal.jsx'
-import { useReducedMotion } from '../lib.js'
+import { easeOut, useReducedMotion } from '../lib.js'
 import Cover from './Covers.jsx'
 
-const NAV_H = 76 // height of the nav bar once scrolled
+const n = projects.length
 const tints = ['139,92,246', '67,97,255', '255,106,61', '45,212,191']
+const tint = (i) => ({ '--tint': tints[i % tints.length] })
+const num = (i) => String(i + 1).padStart(2, '0')
+const slug = (p) => `project-${p.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`
+const sentences = (s) => s.split(/(?<=\.)\s+/)
+const summary = (p) => sentences(p.description)[0]
+const indexFromHash = () => projects.findIndex((p) => `#${slug(p)}` === window.location.hash)
 
-// Each project pins under the one before it. As the next card slides over,
-// the one underneath shrinks and dims, so the stack reads like a deck being dealt.
-function ProjectCard({ p, i, n, progress, reduced }) {
-  const start = i / n
-  const scale = useTransform(progress, [start, 1], [1, reduced ? 1 : 1 - (n - i) * 0.04])
-  const dim = useTransform(progress, [start, Math.min(1, start + 1.2 / n)], [0, reduced || i === n - 1 ? 0 : 0.55])
+// One line of the index: name, one-line summary, type, status, main stack and a small cover.
+function Row({ p, i, onOpen }) {
   return (
-    <li className="stk-slot" style={{ '--i': i, zIndex: i + 1 }}>
-      <motion.article className="pcard" style={{ scale, '--tint': tints[i % tints.length] }} data-cursor="View">
-        <motion.span className="stk-dim" style={{ opacity: dim }} aria-hidden="true" />
-        <div className="pcard-art">
-          <Cover title={p.title} />
-          <span className="pcard-num tnum">{String(i + 1).padStart(2, '0')}</span>
+    <motion.li
+      style={tint(i)}
+      initial={{ opacity: 0, y: 30 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: '-5% 0px' }}
+      transition={{ duration: 0.9, ease: easeOut, delay: i * 0.06 }}
+    >
+      <button type="button" className="pj-row" data-i={i} onClick={(e) => onOpen(i, e.currentTarget.querySelector('.pj-thumb'))} aria-label={`Open ${p.title}`}>
+        <span className="pj-main">
+          <span className="pj-title">{p.title}</span>
+          <span className="pj-sum">{summary(p)}</span>
+          <span className="pj-tags">
+            <span className="pj-chip is-kind">{p.kind}</span>
+            <span className={`pj-chip ${p.status === 'Completed' ? 'is-done' : 'is-wip'}`}>{p.status}</span>
+            {p.stack.slice(0, 3).map((s) => <span className="pj-chip" key={s}>{s}</span>)}
+          </span>
+        </span>
+        <span className="pj-thumb"><Cover title={p.title} /></span>
+      </button>
+    </motion.li>
+  )
+}
+
+// The project's own page. It sits over the site, scrolls on its own, and has its own address (#project-…).
+function ProjectPage({ i, from, onBack, onGo }) {
+  const p = projects[i]
+  const next = (i + 1) % n
+  const page = useRef(null)
+  const art = useRef(null)
+  const reduced = useReducedMotion()
+  const [shown, setShown] = useState(false)
+
+  // The small cover flies from the list into the big cover spot (FLIP, transform only).
+  useLayoutEffect(() => {
+    setShown(false)
+    if (page.current) page.current.scrollTop = 0
+    const a = from?.getBoundingClientRect()
+    const target = art.current
+    const b = target?.getBoundingClientRect()
+    let t1 = 0
+    let t2 = 0
+    let fly = null
+    if (!a || !a.width || !b?.width || reduced) {
+      t1 = requestAnimationFrame(() => setShown(true))
+      return () => cancelAnimationFrame(t1)
+    }
+    fly = document.createElement('div')
+    fly.className = 'pj-fly'
+    fly.appendChild(target.firstElementChild.cloneNode(true))
+    Object.assign(fly.style, {
+      left: `${b.left}px`, top: `${b.top}px`, width: `${b.width}px`, height: `${b.height}px`,
+      transform: `translate(${a.left - b.left}px, ${a.top - b.top}px) scale(${a.width / b.width}, ${a.height / b.height})`,
+    })
+    document.body.appendChild(fly)
+    target.style.opacity = '0'
+    fly.getBoundingClientRect()
+    fly.style.transition = 'transform .9s cubic-bezier(.76,0,.24,1)'
+    fly.style.transform = 'none'
+    const end = () => { target.style.opacity = ''; fly?.remove(); fly = null }
+    fly.addEventListener('transitionend', end, { once: true })
+    t2 = window.setTimeout(end, 1200)
+    t1 = window.setTimeout(() => setShown(true), 300)
+    return () => { window.clearTimeout(t1); window.clearTimeout(t2); end() }
+  }, [i, from, reduced])
+
+  useEffect(() => {
+    page.current?.querySelector('.pj-back')?.focus({ preventScroll: true })
+    const key = (e) => { if (e.key === 'Escape') onBack() }
+    window.addEventListener('keydown', key)
+    return () => window.removeEventListener('keydown', key)
+  }, [i, onBack])
+
+  const rest = sentences(p.description).slice(1).join(' ')
+  return (
+    <div className={`pj-page${shown ? ' is-shown' : ''}`} style={tint(i)} ref={page} role="dialog" aria-modal="true" aria-labelledby="pj-page-title" data-lenis-prevent>
+      <div className="pj-bar">
+        <div className="container">
+          <button type="button" className="pj-back" onClick={onBack}><span aria-hidden="true">←</span> All projects</button>
+          <span className="pj-count">{p.kind}</span>
         </div>
-        <div className="pcard-info">
-          <div className="pcard-top">
-            <span className="stk-tag">{p.kind}</span>
-            <span className="eyebrow">{p.status}</span>
+      </div>
+      <article className="container pj-hero">
+        <h1 className="pj-page-title" id="pj-page-title"><span className="pj-mask"><span>{p.title}<span className="pj-dot">.</span></span></span></h1>
+        <p className="pj-lede pj-in" style={{ '--dl': '.25s' }}>{summary(p)}</p>
+        <div className="pj-art" ref={art}><Cover title={p.title} /></div>
+        <div className="pj-body">
+          <div className="pj-text">
+            <section className="pj-block pj-in" style={{ '--dl': '.35s' }}><h2>Overview</h2><p>{rest ? `${summary(p)} ${rest}` : p.description}</p></section>
+            {p.built && <section className="pj-block pj-in" style={{ '--dl': '.45s' }}><h2>What I built</h2><p>{p.built}</p></section>}
+            {p.learned && <blockquote className="pj-quote pj-in" style={{ '--dl': '.55s' }}>{p.learned}<small>What I learned</small></blockquote>}
           </div>
-          <h3>{p.title}</h3>
-          <p className="muted">{p.description}</p>
-          {(p.built || p.learned) && (
-            <dl className="pcard-notes">
-              {p.built && <div><dt>What I built</dt><dd>{p.built}</dd></div>}
-              {p.learned && <div><dt>What I learned</dt><dd>{p.learned}</dd></div>}
-            </dl>
-          )}
-          <div className="proj-foot">
-            <ul className="pills small">
-              {p.stack.map((s) => <li key={s}>{s}</li>)}
-            </ul>
-            <div className="proj-links">
-              {p.links.code && <a href={p.links.code} target="_blank" rel="noreferrer">Code ↗</a>}
-              {p.links.live && <a href={p.links.live} target="_blank" rel="noreferrer">Live ↗</a>}
-            </div>
-          </div>
+          <dl className="pj-side pj-in" style={{ '--dl': '.4s' }}>
+            <div><dt>Type</dt><dd>{p.kind}</dd></div>
+            <div><dt>Status</dt><dd>{p.status}</dd></div>
+            <div><dt>Stack</dt><dd><ul className="pills small">{p.stack.map((s) => <li key={s}>{s}</li>)}</ul></dd></div>
+            {(p.links.code || p.links.live) && (
+              <div className="pj-cta">
+                {p.links.code && <a className="pj-btn" href={p.links.code} target="_blank" rel="noreferrer">View code ↗</a>}
+                {p.links.live && <a className="pj-btn" href={p.links.live} target="_blank" rel="noreferrer">Visit site ↗</a>}
+              </div>
+            )}
+          </dl>
         </div>
-      </motion.article>
-    </li>
+        <button type="button" className="pj-next" style={tint(next)} onClick={() => onGo(next)}>
+          <span><small>Next project</small><b>{projects[next].title}</b></span>
+        </button>
+      </article>
+    </div>
   )
 }
 
 export default function Projects() {
-  const ref = useRef(null)
-  const head = useRef(null)
-  const reduced = useReducedMotion()
-  // The title pins under the nav while the cards stack below it. The Skills, Work and Journey headings
-  // share one size (--h-sec); on screens too short for that size plus a whole card, all three step down
-  // together just enough to fit. Only very short screens and phones let the title scroll away.
-  const [pin, setPin] = useState(null)
-  useLayoutEffect(() => {
-    const measure = () => {
-      const h = head.current
-      const card = ref.current?.querySelector('.pcard')
-      if (!h || !card) return
-      // Pad each slot so card k always ends (n-1-k) steps above the last one. Then no card gets
-      // pushed out of line when the stack ends, and the last card pins at the same step as the rest.
-      const list = ref.current
-      const cs = getComputedStyle(list)
-      const step = parseFloat(cs.getPropertyValue('--stk-step')) || 20
-      const gap = parseFloat(cs.getPropertyValue('--stk-gap')) || 48
-      const cards = [...list.querySelectorAll('.pcard')]
-      const tallest = Math.max(...cards.map((c) => c.offsetHeight))
-      cards.forEach((c, k) => {
-        c.parentElement.style.setProperty('--stk-pad', `${gap + tallest - c.offsetHeight + (cards.length - 1 - k) * step}px`)
-      })
-      const root = document.documentElement
-      const rem = parseFloat(getComputedStyle(root).fontSize) || 16
-      const title = h.querySelector('.h-xl')
-      const base = Math.min(5 * rem, Math.max(2.4 * rem, 0.055 * window.innerWidth)) // matches the CSS clamp
-      const perPx = title.offsetHeight / parseFloat(getComputedStyle(title).fontSize) // text height per px of font
-      const free = window.innerHeight - NAV_H - 8 - card.offsetHeight - (projects.length - 1) * step - 12 - 22
-      const fit = Math.floor(free / perPx)
-      const ok = window.innerWidth > 900 && fit >= 2.4 * rem
-      if (ok && fit < base) root.style.setProperty('--h-sec', `${fit}px`)
-      else root.style.removeProperty('--h-sec')
-      setPin(ok ? Math.round(NAV_H + h.offsetHeight + 8) : null)
+  const [open, setOpen] = useState(-1)
+  const from = useRef(null)
+  const lastRow = useRef(-1)
+  const savedY = useRef(null) // where the site was scrolled when a project page opened
+  const fromLink = useRef(indexFromHash() >= 0) // the site was opened straight onto a project page
+
+  // The address follows the open project, so the browser's back button and shared links work.
+  useEffect(() => {
+    const sync = () => {
+      const i = indexFromHash()
+      if (i < 0) { setOpen(-1); return }
+      setOpen(i)
     }
-    measure()
-    const ro = new ResizeObserver(measure)
-    ro.observe(head.current)
-    ref.current?.querySelectorAll('.pcard').forEach((c) => ro.observe(c))
-    window.addEventListener('resize', measure)
-    document.fonts?.ready.then(measure)
-    return () => { ro.disconnect(); window.removeEventListener('resize', measure); document.documentElement.style.removeProperty('--h-sec') }
+    sync()
+    window.addEventListener('hashchange', sync)
+    return () => window.removeEventListener('hashchange', sync)
   }, [])
 
-  // When the last card stops being pinned and the stack scrolls away, take the title with it,
-  // so the cards never slide up over it.
-  useLayoutEffect(() => {
-    const h = head.current
-    if (!pin) { if (h) h.style.transform = ''; return }
-    let raf = 0
-    const sync = () => {
-      raf = 0
-      const slots = ref.current?.querySelectorAll('.stk-slot')
-      const last = slots?.[slots.length - 1]
-      if (!last) return
-      const stuck = pin + (slots.length - 1) * 20
-      const d = Math.min(0, last.getBoundingClientRect().top - stuck)
-      h.style.transform = d ? `translate3d(0, ${d}px, 0)` : ''
+  // While a project page is open, the site behind it stays still.
+  useEffect(() => {
+    const root = document.documentElement
+    if (open >= 0) {
+      if (lastRow.current < 0) savedY.current = fromLink.current ? null : window.scrollY
+      fromLink.current = false
+      lastRow.current = open
+      window.__lenis?.stop()
+      root.classList.add('pj-open')
+    } else {
+      root.classList.remove('pj-open')
+      if (!root.classList.contains('is-loading')) window.__lenis?.start()
+      // Put the site back where it was. Stepping back in history can make the browser jump to a section
+      // named in the old address (#journey and so on), so restore now and once more on the next frame.
+      // Opened from a shared link, there is no old spot: land on the project list instead.
+      if (lastRow.current >= 0) {
+        const work = document.getElementById('work')
+        const y = savedY.current ?? (work ? work.getBoundingClientRect().top + window.scrollY : 0)
+        const put = () => {
+          if (window.__lenis) window.__lenis.scrollTo(y, { immediate: true, force: true })
+          else window.scrollTo(0, y)
+        }
+        put()
+        requestAnimationFrame(put)
+        window.setTimeout(put, 60)
+        savedY.current = null
+      }
+      if (lastRow.current >= 0) {
+        document.querySelector(`.pj-row[data-i="${lastRow.current}"]`)?.focus({ preventScroll: true })
+        lastRow.current = -1
+      }
     }
-    const onScroll = () => { if (!raf) raf = requestAnimationFrame(sync) }
-    sync()
-    window.addEventListener('scroll', onScroll, { passive: true })
-    return () => { window.removeEventListener('scroll', onScroll); cancelAnimationFrame(raf); h.style.transform = '' }
-  }, [pin])
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] })
+  }, [open])
+  useEffect(() => () => document.documentElement.classList.remove('pj-open'), [])
+
+  const pushed = useRef(false) // true when opening the page added a history step we can step back over
+  useEffect(() => {
+    const off = () => { if (indexFromHash() < 0) pushed.current = false }
+    window.addEventListener('hashchange', off)
+    return () => window.removeEventListener('hashchange', off)
+  }, [])
+  const go = useCallback((i, thumb = null) => {
+    from.current = thumb
+    const h = `#${slug(projects[i])}`
+    if (window.location.hash === h) { setOpen(i); return }
+    if (indexFromHash() >= 0) { window.location.replace(h); return } // next project: swap, no extra history step
+    pushed.current = true
+    window.location.hash = h
+  }, [])
+  const back = useCallback(() => {
+    from.current = null
+    if (pushed.current) { pushed.current = false; window.history.back(); return }
+    // Opened from a shared link: drop the project from the address without leaving the site.
+    if (indexFromHash() >= 0) window.history.replaceState(null, '', window.location.pathname + window.location.search)
+    setOpen(-1)
+
+  }, [])
+
   return (
-    <section className="section work" id="work" style={pin ? { '--stk-top': `${pin}px` } : undefined}>
+    <section className="section work" id="work">
       <div className="container">
-        <Eyebrow index="Security × AI">Selected work</Eyebrow>
-        <div className={`work-head${pin ? ' is-pinned' : ''}`} ref={head}>
+        <div className="work-head">
           <RevealLines className="h-xl" lines={[<><span className="h-lead">Ideas</span> <em>I’ve turned</em></>, <><em>into action</em></>]} />
         </div>
-        <ol className="stk" ref={ref}>
-          {projects.map((p, i) => (
-            <ProjectCard key={p.title} p={p} i={i} n={projects.length} progress={scrollYProgress} reduced={reduced} />
-          ))}
-        </ol>
+        <ul className="pj-list">
+          {projects.map((p, i) => <Row key={p.title} p={p} i={i} onOpen={go} />)}
+        </ul>
+        <p className="pj-note">Pick a project to open its page.</p>
       </div>
+      {open >= 0 && createPortal(<ProjectPage i={open} from={from.current} onBack={back} onGo={(i) => go(i, null)} />, document.body)}
     </section>
   )
 }

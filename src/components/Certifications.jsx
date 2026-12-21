@@ -147,7 +147,7 @@ function BadgeOrbit() {
             exit={{ opacity: 0, y: -10, filter: 'blur(6px)' }}
             transition={{ duration: 0.4, ease: easeOut }}
           >
-            <span className="eyebrow">Cisco Networking Academy · Verified</span>
+            <span className="eyebrow">Verified by Cisco Networking Academy</span>
             <h3>{b.title}</h3>
             {b.link && <a className="show-link" href={b.link} target="_blank" rel="noreferrer">Verify credential <span aria-hidden="true">↗</span></a>}
           </motion.div>
@@ -237,7 +237,7 @@ function CertShowcase({ onOpen }) {
               <img src={c.image} alt="" />
             </motion.span>
           </AnimatePresence>
-          <span className="show-zoom">View full size ↗</span>
+          <span className="show-zoom">View full size</span>
         </button>
 
         <div className="show-info">
@@ -350,7 +350,6 @@ export default function Certifications() {
     <section className="section certs" id="certifications">
       <div className="certs-bg" aria-hidden="true"><span /><span /></div>
       <div className="container">
-        <Eyebrow index="Verified">Certifications</Eyebrow>
         <div className="certs-head">
           <RevealLines className="h-xl" lines={[<><span className="h-lead">Credentials</span> <em>that</em></>, <><em>track my progress</em></>]} />
           <FadeUp delay={0.1} className="certs-stats">
@@ -364,7 +363,7 @@ export default function Certifications() {
 
         <div className="certs-sub">
           <span className="eyebrow">Certificates</span>
-          <span className="eyebrow muted hide-sm">Pick one below · click to enlarge</span>
+          <span className="eyebrow muted hide-sm">Pick one below, click to enlarge</span>
         </div>
         <CertShowcase onOpen={setOpen} />
       </div>

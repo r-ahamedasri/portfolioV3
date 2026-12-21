@@ -29,13 +29,13 @@ export const profile = {
   role: 'AI & Cybersecurity',
   tagline:
     'I study how systems fail and build tools that automate security work and make systems more resilient.',
-  university: 'University of Westminster · IIT Colombo',
+  university: 'University of Westminster, IIT Colombo',
   degree: 'BSc (Hons) Computer Science',
   gradYear: '2028',
   city: 'Colombo, Sri Lanka',
   timeZone: 'Asia/Colombo',
   available: 'Open to internships & collaborations',
-  seeking: 'CS undergrad · available for internships 2027',
+  seeking: 'CS undergrad, available for internships 2027',
   whatsapp: 'https://wa.me/94740101153',
   email: 'r.ahamedasri@gmail.com',
   github: 'https://github.com/r-ahamedasri',
@@ -147,7 +147,7 @@ export const projects = [
     // SDGP team project (Agile Team Project, IIT / University of Westminster). Facts from the ATP CW1 portfolio.
     // Still in progress, so it is not counted in "Projects shipped".
     title: 'Trota',
-    kind: 'Team project · SDGP',
+    kind: 'Team project (SDGP)',
     status: 'In progress',
     description:
       'A privacy-first women’s health assistant for Android. Health records stay encrypted on the phone, and it answers questions about them in English, Sinhala or Tamil, with sources. Built by a team of five, for low-cost Android phones.',
@@ -163,7 +163,7 @@ export const journey = [
     when: '2023 — 2025',
     tag: 'School',
     title: 'Before university',
-    org: 'A/L Physical Science, Zahira College · Certificates in IT and English with Distinction, BCAS',
+    org: 'A/L Physical Science, Zahira College. Certificates in IT and English with Distinction, BCAS',
     detail: 'Where the interest in how systems work began, and the first grounding in computing.',
   },
   {
@@ -177,7 +177,7 @@ export const journey = [
     when: 'Jan 2026 — Now',
     tag: 'Degree',
     title: 'BSc (Hons) Computer Science',
-    org: 'University of Westminster · IIT Colombo',
+    org: 'University of Westminster, IIT Colombo',
     detail: 'Focusing on AI and machine learning, cybersecurity and networking alongside core software engineering. Expected to graduate in 2028.',
   },
   {
@@ -198,8 +198,8 @@ export const journey = [
     when: 'Nov 2026 — Now',
     tag: 'Hands-on',
     title: 'Started on TryHackMe',
-    org: 'TryHackMe · r.ahamedasri',
-    detail: 'Began a hands-on journey on TryHackMe, gaining practical experience in guided labs and working through CTF rooms to turn theory into real skills.',
+    org: 'TryHackMe (r.ahamedasri)',
+    detail: 'Began a hands-on journey on TryHackMe, gaining practical experience in guided labs and working through CTF rooms to turn theory into practical skills.',
   },
 ]
 
@@ -274,6 +274,6 @@ const toolCount = new Set(skills.flatMap((g) => g.items).filter((i) => !notTools
 export const stats = [
   { value: projects.filter((p) => p.status === 'Completed').length, label: 'Projects shipped', href: '#work' },
   { value: toolCount, label: 'Tools & technologies used', href: '#skills' },
-  { value: thmTopPercent, label: 'TryHackMe rank · top %', href: profile.tryhackme },
+  { value: thmTopPercent, label: 'TryHackMe rank, top %', href: profile.tryhackme },
   { value: certificates.length + badges.length, label: 'Certifications & badges earned', href: '#certifications' },
 ]

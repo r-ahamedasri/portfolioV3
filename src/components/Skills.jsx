@@ -47,7 +47,18 @@ function Icon({ name }) {
   return <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">{g}</svg>
 }
 
+// Hover colour for tools whose logo colour is missing or too dark to show (Nmap, TryHackMe, OWASP...)
+// and for the concept glyphs, so every tile lights up in its own colour.
+const COLOR = {
+  'OWASP Top 10': '#4F8FE6', Nmap: '#4A9FDB', Netcat: '#3FB950', 'Privilege Escalation': '#E5484D', 'TryHackMe CTFs': '#E0262A',
+  NumPy: '#4DABCF', Pandas: '#E70488', Embeddings: '#A78BFA',
+  'Anomaly Detection': '#F59E0B', 'Phishing Detection': '#3B82F6', 'Log Analysis': '#10B981', 'Threat Detection': '#EF4444',
+  'TCP/IP': '#06B6D4', tcpdump: '#22C55E', 'Firewalls & IDS': '#F97316', VPNs: '#8B5CF6', SIEM: '#EC4899',
+  AWS: '#FF9900', 'Cloud IAM': '#14B8A6', Rust: '#DEA584', Java: '#E76F00',
+}
+
 function tint(name) {
+  if (COLOR[name]) return COLOR[name]
   const key = ICON[name]
   const b = key && brand[key]
   if (!b || dark(b.hex)) return undefined
@@ -86,7 +97,6 @@ export default function Skills() {
   return (
     <section className="section skills" id="skills">
       <div className="container">
-        <Eyebrow index="What I work with">Skills</Eyebrow>
         <RevealLines className="h-xl" lines={[<><span className="h-lead">Skills</span> <em>I’m putting</em></>, <><em>to work</em></>]} />
 
         <motion.div
@@ -110,9 +120,7 @@ export default function Skills() {
                 onClick={(e) => pick(i, e)}
               >
                 {i === cur && <motion.span layoutId="skt-ind" className="skt-ind" transition={{ type: 'spring', stiffness: 380, damping: 34 }} />}
-                <span className="skt-n">{pad2(i + 1)}</span>
                 <span className="skt-name">{g.title}</span>
-                <span className="skt-c">{pad2(g.items.length)}</span>
               </button>
             ))}
           </div>
@@ -128,7 +136,7 @@ export default function Skills() {
               >
                 <header className="skt-head">
                   <motion.span className="skt-kicker" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: easeOut }}>
-                    {pad2(cur + 1)} / {pad2(skills.length)} · {pad2(s.items.length)} tools
+                    {s.items.length} tools
                   </motion.span>
                   <motion.h3 initial={{ opacity: 0, y: 18, filter: 'blur(8px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} transition={{ duration: 0.6, ease: easeOut, delay: 0.04 }}>
                     {s.title}
